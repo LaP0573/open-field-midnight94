@@ -2,6 +2,11 @@
 
 Four new effects, two rebuilt engines, and six effect updates.
 
+## Bark 31 key-off update
+
+- Smooth the metallic tick at key release across all piano models and strike materials. Attacks, held tone, amp voicings, presets, and controls are unchanged.
+- [Bark 30 rollback](https://github.com/midnightops94/open-field-midnight94/blob/e16314d2c63cad831f7541639631cdb5e1da4495/packs/bark.pack). Replace only `bark.pack`.
+
 ## Engine level update
 
 - **Bark 30:** Balance the five piano models at the same Volume, with the largest lift on Mk I. Metal keeps its hard strike without the extra pitch beating on tine, reed, and pad models. The upper Wurli has a little more reed edge.

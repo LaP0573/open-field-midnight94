@@ -13,9 +13,9 @@
   "packs": [
     {
       "id": "bark",
-      "version": 30,
-      "bytes": 158336,
-      "sha256": "855c7361ad455998f7a8e6b4497d02e016a78d235bfa38ad02e1f34e8fd2a0dd",
+      "version": 31,
+      "bytes": 162980,
+      "sha256": "5585bb0f9b446f87f3e8515b2cab4bb552e71daa931b61d758c1f2eedd76ca00",
       "path": "packs/bark.pack",
       "install": "user/pk/bark.pack",
       "kind": "synth"

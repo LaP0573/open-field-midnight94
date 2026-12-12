@@ -1,6 +1,13 @@
 {
   "changes": [
     {
+      "version": 31,
+      "items": [
+        "Smooth the metallic tick at key release across all piano models and strike materials.",
+        "Attacks, held tone, amp voicings, presets, and controls are unchanged."
+      ]
+    },
+    {
       "version": 30,
       "items": [
         "Balance the five piano models at the same Volume, with the largest lift on Mk I.",
