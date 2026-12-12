@@ -1,6 +1,14 @@
 {
   "changes": [
     {
+      "version": 40,
+      "items": [
+        "Play straight 1/32 in Sync. The mid-blue Table readout is clearer.",
+        "Comp glows red; Singles and Doubles glow cool. The paddle stays solid through extreme Spin, and the arrow follows its direction.",
+        "Texture changes stay within the emulator callback budget on Instrument and Master."
+      ]
+    },
+    {
       "version": 33,
       "items": [
         "Tape is the default. In milliseconds mode, move Table for pitch swoops or hold Shift for fine timing.",

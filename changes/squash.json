@@ -1,6 +1,13 @@
 {
   "changes": [
     {
+      "version": 14,
+      "items": [
+        "In Pump Free, lower Timing now speeds recovery as well as attack. There is no separate Recovery control.",
+        "Lid and Cushion stay. Tight, Glue and Pump Tempo are unchanged."
+      ]
+    },
+    {
       "version": 12,
       "items": [
         "In Pump Free, Shift and Blue click select a faster recovery that brings the beat back sooner."

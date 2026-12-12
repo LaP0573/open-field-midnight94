@@ -1,6 +1,13 @@
 {
   "changes": [
     {
+      "version": 24,
+      "items": [
+        "Hold Orange for repeating dropouts; synced timing follows the selected division and free timing varies.",
+        "As Damage rises, the modem casing chips and exposes the board without obstructing Time."
+      ]
+    },
+    {
       "version": 19,
       "items": [
         "Packet-loss delay with playable gaps. Tap Orange for one dropout; hold it to repeat."

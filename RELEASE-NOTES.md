@@ -2,6 +2,15 @@
 
 Four new effects, two rebuilt engines, and six effect updates.
 
+## Effects update: Pong 40, Dialup 24, Room 23, Squash 14
+
+- **Pong 40:** Play straight 1/32 in Sync. The mid-blue Table readout is clearer. Comp glows red; Singles and Doubles glow cool. The paddle stays solid through extreme Spin, and the arrow follows its direction. Texture changes stay within the emulator callback budget on Instrument and Master.
+- **Dialup 24:** Hold Orange for repeating dropouts; synced timing follows the selected division and free timing varies. As Damage rises, the modem casing chips and exposes the board without obstructing Time.
+- **Room 23:** Low Cut now clears bass faster from the reverb tail without changing the dry attack or early reflection. Low Cut Off keeps the previous behavior.
+- **Squash 14:** In Pump Free, lower Timing now speeds recovery as well as attack. There is no separate Recovery control. Lid and Cushion stay. Tight, Glue and Pump Tempo are unchanged.
+
+These exact builds were tested on the OP-1 Field emulator, not physical hardware. The previous versions are at [the preceding stable commit](https://github.com/midnightops94/open-field-midnight94/tree/a5f0d5d3808f9db74e0d0fabfcc6981af3aadcd9/packs).
+
 ## Bark 31 key-off update
 
 - Smooth the metallic tick at key release across all piano models and strike materials. Attacks, held tone, amp voicings, presets, and controls are unchanged.

@@ -118,9 +118,9 @@
     },
     {
       "id": "pong",
-      "version": 33,
-      "bytes": 345657,
-      "sha256": "de2904b921f4445d9d0f24d57767054e9fbb8280638de5c0805275d37836f2eb",
+      "version": 40,
+      "bytes": 333811,
+      "sha256": "23ba9bf9162b6b703a54f4eb31b4996cfb42a18c60d8d3a25c41d3d3434684d9",
       "path": "packs/pong.pack",
       "install": "user/pk/pong.pack",
       "kind": "effect"
@@ -146,9 +146,9 @@
     },
     {
       "id": "squash",
-      "version": 12,
-      "bytes": 66611,
-      "sha256": "94bfc5869d98eea7977c0ad49d13568a01bfdc69a912f7e088d652c2b96f74a7",
+      "version": 14,
+      "bytes": 64717,
+      "sha256": "fdaa2de6fd2f2d94438a3b2470ef3e7fd748458a9b0fb8e3a3dd1469adb22ccb",
       "path": "packs/squash.pack",
       "install": "user/pk/squash.pack",
       "kind": "effect"
@@ -167,9 +167,9 @@
       "path": "packs/dialup.pack",
       "install": "user/pk/dialup.pack",
       "kind": "effect",
-      "version": 19,
-      "bytes": 42997,
-      "sha256": "bee2cd30afe161286bd2fbcaf0d3ade2bee2c2930c55385f2bb0cd2c04ce64a5"
+      "version": 24,
+      "bytes": 50615,
+      "sha256": "7f163c795b851e97a543e5c1e64b9750a980b9cd94641a8c5bc09d76ea1594e1"
     },
     {
       "id": "tremvelo",
@@ -194,9 +194,9 @@
       "path": "packs/room.pack",
       "install": "user/pk/room.pack",
       "kind": "effect",
-      "version": 22,
-      "bytes": 458316,
-      "sha256": "97326901a510ecb005f770a492b0c16770873b5379adf87994a429f8488338b2"
+      "version": 23,
+      "bytes": 458284,
+      "sha256": "8c8b08c2cf58130a909fd9f86a8118fa8a922b109419ff887d3e68a8045c6bbd"
     }
   ],
   "companions": [
