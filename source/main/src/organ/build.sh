@@ -13,10 +13,11 @@ cp -R "$upstream/open-xy/tooling" "$stage/open-xy/tooling"
 ln -s "$upstream/open-xy/local" "$stage/open-xy/local"
 cp -R "$project/source" "$stage/organ"
 cd "$stage"
+sed -i "s/\*(.rodata .rodata.\* .data.rel.ro .data.rel.ro.\*)/*(.rodata) *(.rodata.* .data.rel.ro .data.rel.ro.*)/" linker/op1f-1.7.3-pack.ld
 
 # This single audio translation unit needs ordinary code sections for its
 # out-of-line templates so the published pack relocator can handle them.
-sed -i 's/"-std=gnu++11"/"-std=gnu++11", "-fno-weak"/' tools/module_build.py
+sed -i 's/"-std=gnu++11"/"-std=gnu++11", "-fno-weak", "-fno-merge-constants"/' tools/module_build.py
 python3 organ/art/make_waves.py
 python3 -I tools/pack_build.py card --recipe organ/recipe.json --out organ/organ_card.s
 python3 -I tools/pack_build.py pictures --recipe organ/recipe.json --out organ/organ_pictures.s

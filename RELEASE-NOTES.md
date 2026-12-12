@@ -2,6 +2,12 @@
 
 Four new effects, two rebuilt engines, and six effect updates.
 
+## Organ 10 clock budget update
+
+- Reduce the rotary clock's shared reservation from 16,000 to 12,000 cycles per block. The engine, factory presets and controls do not change.
+- Base 74 emulator stress produced byte-identical stereo output to Organ 9 and zero clock overruns. Organ 10 has not been tested on physical hardware.
+- [Organ 9 rollback](https://github.com/midnightops94/open-field-midnight94/blob/bce02f8455f330866ca2f8cac59da7af27aca03e/packs/organ.pack). Replace only `organ.pack` and restart.
+
 ## Effects update: Pong 40, Dialup 24, Room 23, Squash 14
 
 - **Pong 40:** Play straight 1/32 in Sync. The mid-blue Table readout is clearer. Comp glows red; Singles and Doubles glow cool. The paddle stays solid through extreme Spin, and the arrow follows its direction. Texture changes stay within the emulator callback budget on Instrument and Master.

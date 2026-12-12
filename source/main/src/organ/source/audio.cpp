@@ -6,6 +6,7 @@
 
 #include "build_r6e_card.h"
 #include "organ_drive.hpp"
+#include "organ_controls.hpp"
 #include "organ_rotor.hpp"
 #include "waves.hpp"
 #include "contributions/organ-drive-smoothing/baseline/source/organ_control_product_20261109/tone.hpp"
@@ -44,14 +45,14 @@ inline void settle() {
 // samples in out[192..255]; sample s writes out[4s..4s+3], which never reaches
 // a dry sample not yet read (4s + 3 < 192 + s + 1 for every s < 64).
 template <organ_drive::Curve curve>
-void cabinet(organ_drive::Plan plan, int* out, organ_rotor::Lane& state, organ_rotor::Cursor& rotor) {
+void cabinet(organ_drive::Plan plan, int* out, organ_rotor::Lane& state, organ_rotor::Cursor& rotor, int shift) {
     plan.curve = curve;
     organ_rotor::Lane lane = state;
     organ_rotor::Cursor cursor = rotor;
     for (unsigned sample = 0; sample < render_frames / 2; ++sample) {
         const int input = organ_drive::apply(plan, out[192 + sample]);
         int left, right;
-        organ_rotor::stereo_pair(lane, cursor, input, left, right);
+        organ_rotor::stereo_pair(lane, cursor, input, left, right, shift);
         out[4 * sample] = out[4 * sample + 2] = left;
         out[4 * sample + 1] = out[4 * sample + 3] = right;
     }
@@ -60,14 +61,14 @@ void cabinet(organ_drive::Plan plan, int* out, organ_rotor::Lane& state, organ_r
 }
 template<organ_drive::Curve from, organ_drive::Curve to>
 void cabinet_transition(const organ_drive::Plan& previous, const organ_drive::Plan& drive, int* out,
-                        organ_rotor::Lane& state, organ_rotor::Cursor cursor) {
+                        organ_rotor::Lane& state, organ_rotor::Cursor cursor, int shift) {
     organ_rotor::Lane lane = state;
     for (unsigned sample = 0; sample < render_frames / 2; ++sample) {
         const unsigned n = 4 * sample;
         const int dry = out[192 + sample];
         const int input = organ_drive::transition<from, to>(previous, drive, dry, sample);
         int left, right;
-        organ_rotor::stereo_pair(lane, cursor, input, left, right);
+        organ_rotor::stereo_pair(lane, cursor, input, left, right, shift);
         out[n] = out[n + 2] = left;
         out[n + 1] = out[n + 3] = right;
     }
@@ -112,13 +113,14 @@ extern "C" void organ_render(const Op1fVoiceBlock* block) {
     controls.value[organ::MIDDLE] = word(values[2]);
     controls.value[organ::HIGH] = word(values[3]);
     controls.value[organ::SPIN] = word(values[7]);
-    controls.value[organ::TYPE] = word(values[4], 5);
+    controls.value[organ::TYPE] = word(organ_type(values[4]), 5);
     controls.value[organ::GRIT] = word(values[5]);
     controls.value[organ::PERC] = word(values[6]);
     controls.value[organ::VIBE] = word(values[0]);
     if (!organ_fast::render(voice->tone, block->out, block->step * 2, controls, rows)) return;
 
     const unsigned raw_drive = word(values[5]);
+    const int shift = 10 + organ_trim(values[4]);
     const auto drive = organ_drive::prepare(raw_drive);
     const bool drive_changed = raw_drive != voice->drive_word;
     const auto previous = drive_changed ? organ_drive::prepare(voice->drive_word) : drive;
@@ -127,25 +129,25 @@ extern "C" void organ_render(const Op1fVoiceBlock* block) {
     int* const out = block->out;
     if (!drive_changed) {
         switch (drive.curve) {
-        case organ_drive::Curve::off: cabinet<organ_drive::Curve::off>(drive, out, voice->cabinet, cursor); break;
-        case organ_drive::Curve::first: cabinet<organ_drive::Curve::first>(drive, out, voice->cabinet, cursor); break;
-        case organ_drive::Curve::second: cabinet<organ_drive::Curve::second>(drive, out, voice->cabinet, cursor); break;
-        case organ_drive::Curve::both: cabinet<organ_drive::Curve::both>(drive, out, voice->cabinet, cursor); break;
-        default: cabinet<organ_drive::Curve::continuous>(drive, out, voice->cabinet, cursor); break;
+        case organ_drive::Curve::off: cabinet<organ_drive::Curve::off>(drive, out, voice->cabinet, cursor, shift); break;
+        case organ_drive::Curve::first: cabinet<organ_drive::Curve::first>(drive, out, voice->cabinet, cursor, shift); break;
+        case organ_drive::Curve::second: cabinet<organ_drive::Curve::second>(drive, out, voice->cabinet, cursor, shift); break;
+        case organ_drive::Curve::both: cabinet<organ_drive::Curve::both>(drive, out, voice->cabinet, cursor, shift); break;
+        default: cabinet<organ_drive::Curve::continuous>(drive, out, voice->cabinet, cursor, shift); break;
         }
         settle();
         return;
     }
     using organ_drive::Curve;
     if (drive.curve == Curve::continuous && previous.curve == Curve::both)
-        cabinet_transition<Curve::both, Curve::continuous>(previous, drive, out, voice->cabinet, cursor);
+        cabinet_transition<Curve::both, Curve::continuous>(previous, drive, out, voice->cabinet, cursor, shift);
     else if (drive.curve == Curve::continuous && previous.curve == Curve::continuous)
-        cabinet_transition<Curve::continuous, Curve::continuous>(previous, drive, out, voice->cabinet, cursor);
+        cabinet_transition<Curve::continuous, Curve::continuous>(previous, drive, out, voice->cabinet, cursor, shift);
     else if (drive.curve == Curve::both && previous.curve == Curve::second)
-        cabinet_transition<Curve::second, Curve::both>(previous, drive, out, voice->cabinet, cursor);
+        cabinet_transition<Curve::second, Curve::both>(previous, drive, out, voice->cabinet, cursor, shift);
     else if (drive.curve == Curve::second && previous.curve == Curve::first)
-        cabinet_transition<Curve::first, Curve::second>(previous, drive, out, voice->cabinet, cursor);
+        cabinet_transition<Curve::first, Curve::second>(previous, drive, out, voice->cabinet, cursor, shift);
     else
-        cabinet_transition<Curve::variable, Curve::variable>(previous, drive, out, voice->cabinet, cursor);
+        cabinet_transition<Curve::variable, Curve::variable>(previous, drive, out, voice->cabinet, cursor, shift);
     settle();
 }

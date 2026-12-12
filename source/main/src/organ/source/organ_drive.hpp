@@ -33,8 +33,6 @@ inline Plan prepare(unsigned raw) {
 
 __attribute__((always_inline)) inline int saturate(int x) {
     const unsigned magnitude = unsigned(x < 0 ? -x : x);
-    if (magnitude >= 8u * organ_fixed::one)
-        return x < 0 ? -organ_fixed::saturation[256] : organ_fixed::saturation[256];
     const unsigned i = magnitude >> 18;
     const int a = organ_fixed::saturation[i];
     const int y = a + product_q15(organ_fixed::saturation[i + 1] - a, (magnitude & 262143) >> 3);
@@ -64,7 +62,7 @@ __attribute__((always_inline)) inline int apply(const Plan& plan, int mono_q31) 
                  product_q15(saturate(clean + 5 * product_q15(clean, plan.grit)), plan.wet);
         break;
     }
-    return organ_fixed::clamp(product_q15(output, plan.gain), -organ_fixed::one, organ_fixed::one - 1) * 256;
+    return product_q15(output, plan.gain) * 256;
 }
 // "dry" came from the oscillator's Q23 output. All five curves also
 // return Q23 in a Q31 word, so the endpoints preserve every rendered bit.
@@ -77,10 +75,8 @@ inline int transition(const Plan& previous, const Plan& next, int dry, unsigned 
         const int clean = (dry >> 9) * 2;
         const int six = saturate(6 * clean);
         const int body = clean >> 1;
-        old_shaped = organ_fixed::clamp(product_q15(body + (six >> 1), 12205),
-                                        -organ_fixed::one, organ_fixed::one - 1);
-        new_shaped = organ_fixed::clamp(product_q15(body + (saturate(3 * clean) >> 2) + (six >> 2), 14750),
-                                        -organ_fixed::one, organ_fixed::one - 1);
+        old_shaped = product_q15(body + (six >> 1), 12205);
+        new_shaped = product_q15(body + (saturate(3 * clean) >> 2) + (six >> 2), 14750);
     } else {
         old_shaped = apply<from>(previous, dry) >> 8;
         new_shaped = apply<to>(next, dry) >> 8;

@@ -37,15 +37,15 @@ __attribute__((always_inline)) inline int32_t cabinet_product(int32_t value, int
 #endif
 }
 
-__attribute__((always_inline)) inline int32_t to_q31(int32_t value) {
+__attribute__((always_inline)) inline int32_t to_q31(int32_t value, int shift) {
 #if defined(__bfin__) || defined(__BFIN__)
     int32_t result;
-    asm("%0 = %1 << 10 (S);" : "=d"(result) : "d"(value) : "ASTAT");
+    asm("%0 = ASHIFT %1 BY %2.L (S);" : "=d"(result) : "d"(value), "d"(shift) : "ASTAT");
     return result;
 #else
-    if (value > 2097151) return INT32_MAX;
-    if (value < -2097152) return INT32_MIN;
-    return value * 1024;
+    if (value > (INT32_MAX >> shift)) return INT32_MAX;
+    if (value < (INT32_MIN >> shift)) return INT32_MIN;
+    return value * (1 << shift);
 #endif
 }
 
@@ -55,7 +55,7 @@ inline int32_t crossover_delta(int32_t difference) {
     return (scaled + 16 + (scaled >> 31)) >> 5;
 }
 
-__attribute__((always_inline)) inline void stereo_pair(Lane& lane, Cursor& rotor, int32_t mono_q31, int& left, int& right) {
+__attribute__((always_inline)) inline void stereo_pair(Lane& lane, Cursor& rotor, int32_t mono_q31, int& left, int& right, int shift) {
     const int32_t input = mono_q31 >> 10;
     // A one-pole crossover at about 690 Hz at the paired-sample rate.
     lane.bass += crossover_delta(input - lane.bass);
@@ -63,8 +63,8 @@ __attribute__((always_inline)) inline void stereo_pair(Lane& lane, Cursor& rotor
     const int32_t body = input - (treble >> 2);
     const int32_t width = cabinet_product(treble, rotor.horn >> 6)
                         + cabinet_product(lane.bass, rotor.drum >> 6);
-    left = to_q31(body + width);
-    right = to_q31(body - width);
+    left = to_q31(body + width, shift);
+    right = to_q31(body - width, shift);
     rotor.horn += rotor.horn_step;
     rotor.drum += rotor.drum_step;
 }

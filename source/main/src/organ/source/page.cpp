@@ -100,7 +100,7 @@ void draw(const int* values) {
             last_position[lane] = position;
         }
         for (unsigned cell = 0; cell < (lane == 0 ? 4u : 2u); ++cell) {
-            const int next = switch_state(lane, cell, values[4 + lane]);
+            const int next = switch_state(lane, cell, lane == 0 ? organ_type(values[4]) : values[4 + lane]);
             const int prior = last_switch[lane][cell];
             if (next == prior) continue;
             if (prior >= 0) show(switches[lane][cell][prior], false);
@@ -123,7 +123,8 @@ void apply_clicks(unsigned place, unsigned ms) {
         if (!pending[lane]) continue;
         int value;
         if (op1f_param_get(&op1f_card_organ, 0, place, 4 + lane, &value)) continue;
-        const int next = organ_next_choice(lane, value, pending[lane]);
+        const int choice = organ_next_choice(lane, lane == 0 ? organ_type(value) : value, pending[lane]);
+        const int next = lane == 0 ? organ_preserve_trim(value, choice) : choice;
         if (op1f_param_set(&op1f_card_organ, 0, place, 4 + lane, next) == 0 && lane == 0) {
             wanted_card = organ_model(next);
             until = ms + 1024;
